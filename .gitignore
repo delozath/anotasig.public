@@ -1,0 +1,13 @@
+/.venv/
+/.venvs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+*.tmp
+*.png
+*.jpg
+*.jpeg
+*.web
+*.webp
+*.editorconfig

@@ -1,0 +1,5 @@
+# Entorno GUI S07 reproducido en Ubuntu 26.04 x86_64 / Python 3.12.
+# Wheels Qt/PyQt6 mínimos; sin WebEngine, motor gráfico ni pytest-qt.
+PyQt6==6.12.0 --hash=sha256:1922bf7440310845a4fd06f4242288084dc26cf682a67e561b115570a8def3d1
+PyQt6-Qt6==6.12.0 --hash=sha256:b76e9962e83cf7daff9bb7ab169c804f37b77ab2d7393d3b380351f5a2441ee0
+PyQt6-sip==13.13.0 --hash=sha256:7429e63fc8279a0508ed5cbc1b33da76c15a61a06a745825e807a3604fbde4f2

@@ -1,0 +1,5 @@
+# Entorno ACQ S06 reproducido en Ubuntu 26.04 x86_64 / Python 3.12.
+# Instalar después de requirements-dev.txt; sin extras HDF5/MAT.
+bioread==2025.5.2 --hash=sha256:885deec4ee20138a2777244ba0343df185d533ac13bdf4cd7c2029c88df41ea7
+docopt==0.6.2 --hash=sha256:49b3a825280bd66b3aa83585ef59c4a8c82f2c8a522dbe754a8bc8d08c85c491
+numpy==2.5.4 --hash=sha256:fbde6962867ee75b48b0ee29b2b9372ec5d617799dbaf38e82dc0596f2f7738a

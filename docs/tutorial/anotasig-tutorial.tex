@@ -1,0 +1,800 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\usepackage[english]{babel}
+\usepackage[margin=23mm]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[section]{placeins}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{bookmark}
+\graphicspath{{figures/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist[enumerate]{leftmargin=*,itemsep=3pt,topsep=4pt}
+\setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\ui}[1]{\textsf{#1}}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\key}[1]{\textsf{#1}}
+\newcommand{\result}[1]{\par\textbf{Check and save.} #1\par}
+\newcommand{\cancel}[1]{\par\textbf{Cancel or recover.} #1\par}
+\newcommand{\shot}[4][1]{%
+  \begin{figure}[htbp]\centering
+  \includegraphics[width=#1\linewidth,height=.43\textheight,keepaspectratio]{#2}
+  \caption{#3}\label{#4}
+  \end{figure}}
+\hypersetup{pdftitle={Anotasig: A practical user tutorial},pdfauthor={Anotasig project},pdfsubject={Creating, editing and reusing signal annotations}}
+
+\begin{document}
+\begin{center}
+{\LARGE\sffamily Anotasig}\par\medskip
+{\Large A practical user tutorial}\par\smallskip
+For first-time users\par
+4 December 2026 \quad\textbullet\quad Alpha application\par
+\end{center}
+
+Start with Anotasig installed and open. This guide takes you through opening a
+signal, creating annotation types, marking and editing samples and intervals,
+copying annotations, and reusing type templates. Installation is outside this
+walkthrough.
+
+The explanation is in English. \ui{Spanish interface labels} are quoted exactly
+so you can find them in the application. A path such as \ui{Estudio > Abrir
+señales…} means open that menu and choose that action. Screenshots show the
+actual application; colours and generated type IDs may differ in your session.
+
+\textbf{Practice files.} The main example, \file{test_B.csv}, is an artificial
+six-channel signal: 7,680 samples per channel at 256 Hz, covering 30 seconds.
+The optional \file{test_A.acq} example illustrates PPG annotation using the
+owner-authorized local fixture. Use copies in your own practice folder.
+The ACQ source is not distributed with this tutorial. Example labels and values
+are training choices, not clinical assessments. Anotasig records annotations;
+it does not provide a diagnosis.
+
+\textbf{Version of this guide.} Captured against application commit
+\file{706bc13dfbc9}, Ubuntu 26.04.1 LTS,
+Python 3.12.16 and PyQt6/Qt 6.12.0, native Wayland. This records the capture
+environment; it does not establish support on other systems. Content and
+compilation have been checked. Human layout and usability review are pending.
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\section{Your first complete annotation}
+\label{sec:quick}
+
+For a first pass, follow this route; the later sections explain each operation.
+\begin{enumerate}
+\item Make a practice copy of \file{test_B.csv} in a writable folder. For the
+first-opening exercise, leave out its existing HEA and YAML files.
+\item Choose \ui{Estudio > Abrir señales…} and open the copy. When asked for
+\ui{Frecuencia (Hz):}, enter \textbf{256}. Use this value only for this fixture.
+\item Choose \ui{Anotaciones > Crear un tipo de anotación…}. Select
+\ui{Fiducial de amplitud}, enter \ui{Peak} as the label and \ui{1} as its numeric
+value, then press \ui{Crear tipo}.
+\item Click \ui{Peak} in the type list. Zoom in with \ui{+}, then click a
+location on the first signal. A point appears on the sampled waveform.
+\item Click the point to select it. Drag it slightly to change its time.
+Releasing the mouse commits the move.
+\item Open \ui{Vista > Registro de cambios y avisos} if you want to read the
+recorded operation. Check the active YAML path in \ui{Tipos y archivo}.
+\item Close and reopen Anotasig, then open the same CSV copy. Your type and
+saved mark should return from its default YAML file.
+\end{enumerate}
+
+\textbf{The saving rule:} a successfully confirmed operation is written
+immediately to the active YAML. Point creation and point movement save at once;
+interval drafts require \ui{Confirmar}. The \ui{Navegar} button changes the
+interaction mode; it is not a Save button.
+
+\subsection{Know which file does what}
+\label{sec:files}
+Table~\ref{tab:files} is your map for keeping and reusing work.
+\begin{table}[htbp]\centering\small
+\caption{Files used during annotation.}\label{tab:files}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule
+File & Purpose & What to keep in mind \\\midrule
+\file{test_B.csv} & Original signal samples, without column headers. & Keep the
+signal bytes unchanged after annotating. \\
+\file{test_B.hea} & Sampling information associated with a CSV. & If absent,
+Anotasig asks for the rate and creates it. ACQ ignores HEA. \\
+\file{test_B.yaml} & Default annotation document: types, marks and visible
+channels for that signal. & Created or loaded when the study opens. \\
+\file{review.yaml} & An optional alternative annotation document for the same
+signal. & Select it explicitly; further edits go there. \\
+\file{types-template.yaml} & Reusable definitions of annotation types. & Contains
+no signal samples or annotation positions. \\\bottomrule
+\end{tabularx}
+\end{table}
+
+A \textbf{study} is the opened signal and its channels. A \textbf{channel} is one
+sampled trace. A \textbf{type} is a reusable definition with a geometry, label
+and numeric value. An \textbf{annotation} is one placed instance of a type.
+Creating a type does not place any marks.
+
+\section{Open a signal and find your way around}
+\label{sec:open}
+\subsection{Open the practice CSV}
+\begin{enumerate}
+\item Choose \ui{Estudio > Abrir señales…}.
+\item Select your practice copy of \file{test_B.csv} and accept the file dialog.
+\item If \file{test_B.hea} is missing, a metadata dialog appears. Enter
+\ui{256} in \ui{Frecuencia (Hz):} and accept.
+\item Read the status bar: it should report 6 channels, 7,680 samples per
+channel and 256 Hz. Figure~\ref{fig:workspace} shows the loaded workspace.
+\end{enumerate}
+
+The frequency is the number of samples per second. At 256 Hz, one sample step
+is $1/256$ second, approximately 3.906 ms. The last sample is at
+$7679/256 \approx 29.9961$ seconds, although the exclusive end of the recording
+is 30 seconds. This explains the time shown at the right edge of the full view.
+
+Figure~\ref{fig:frequency} shows a rejected rate. Zero, a negative value, an
+empty entry or a nonfinite value cannot be confirmed. Use the known rate of
+your own recording; guessing changes the meaning of all displayed times.
+\shot[.68]{01-csv-frequency.png}{CSV metadata dialog after a rate of zero was
+rejected. For the artificial test\_B fixture, replace it with 256 Hz.}{fig:frequency}
+
+\result{A missing HEA is created beside the CSV after valid metadata is
+accepted. The default YAML is activated or created as well. The original CSV
+bytes are not edited by annotation operations.}
+\cancel{Cancel the file or frequency dialog to abandon the load. A failed or
+cancelled load keeps the previously displayed study. If opening fails, read the
+status bar and confirm the file path before trying again.}
+
+\subsection{Recognise the workspace}
+The central area stacks channels with a common time axis. The channel heading
+uses its name when available; otherwise it identifies the channel and its
+zero-based index. Use the vertical scrollbar or mouse wheel to reach lower
+channels. A screenshot can show only part of the six-channel stack.
+
+The right-hand \ui{Anotaciones} panel has a type list and two tabs:
+\ui{Anotar} contains placement and interval tools; \ui{Tipos y archivo}
+contains type properties, the active YAML path and template tools. The bottom
+status bar reports the latest operation. The optional \ui{Registro} panel
+records annotation changes and warnings.
+\shot{02-workspace.png}{Artificial test\_B loaded in the native maximized
+application. The catalogue is initially empty; lower channels are reached by
+vertical scrolling.}{fig:workspace}
+
+If a panel has been hidden, restore it from \ui{Vista > Panel de anotaciones}
+or \ui{Vista > Registro de cambios y avisos}. Restore a familiar time range
+with \ui{Todo}. General interaction help is available from
+\ui{Vista > Cómo navegar y anotar…}.
+
+\subsection{Opening ACQ}
+Use the same \ui{Abrir señales…} action for an ACQ file. Anotasig reads its
+internal sampling information and ignores an HEA next to it. A CSV and an ACQ
+are distinct studies, even if their waveforms resemble each other. The optional
+PPG walkthrough is in Section~\ref{sec:ppg}.
+
+\section{Navigate safely and choose visible channels}
+\label{sec:navigation}
+\subsection{Move through the recording}
+\begin{enumerate}
+\item Press \ui{Navegar} before dragging the trace to explore time.
+\item Use \ui{+} to zoom in and \ui{−} to zoom out. Alternatively, hold
+\key{Ctrl} while turning the wheel over a signal.
+\item After zooming in, drag horizontally in the signal area to pan, or use the
+left/right arrow buttons to move by a fixed fraction of the visible span.
+\item Set \ui{Avance:} to choose that fraction: 10--100\%, initially 20\%.
+For example, 20\% of a 5-second window advances by about 1 second.
+\item Use the wheel without \key{Ctrl} to scroll vertically. Press \ui{Todo}
+to show the full time range again.
+\end{enumerate}
+The arrows stop at the recording boundaries and are disabled when the whole
+signal is visible. Figure~\ref{fig:navigation} shows a zoomed view.
+\shot{17-navigation.png}{A zoomed view with two visible channels, time arrows,
+zoom controls and Navegar. Hiding channels preserves their original indices.}{fig:navigation}
+\result{Zoom, scrolling and panning change the view only. They do not alter
+signal samples or write annotation positions to YAML.}
+\cancel{Press \ui{Todo} to recover the full time range. \ui{Navegar} preserves
+the selected annotation and any interval draft. Click a type in the list to
+resume annotation; merely switching to navigation does not discard a draft.}
+
+\subsection{Hide channels without removing information}
+\begin{enumerate}
+\item Choose \ui{Vista > Seleccionar canales…}.
+\item Keep the desired channels checked, as in Figure~\ref{fig:channels}.
+\item Accept the dialog. To bring a channel back later, open the same dialog,
+check it and accept again.
+\end{enumerate}
+\shot[.64]{16-channel-selection.png}{The visible-channel selector. At least one
+channel must stay checked; the selection affects display, not signal content.}{fig:channels}
+\result{The nonempty selection is saved immediately in the active YAML and is
+restored when that document is loaded. Hidden channels keep their data and
+annotations; their indices do not change.}
+\cancel{Cancel leaves the previous subset unchanged. Clearing every checkbox
+disables acceptance until you select at least one channel. Applying annotations
+to all channels still includes hidden channels.}
+
+\section{Create and maintain annotation types}
+\label{sec:types}
+
+Table~\ref{tab:kinds} distinguishes the three geometries. Choose the geometry
+before placing annotations.
+\begin{table}[htbp]\centering\small
+\caption{The three kinds of annotation.}\label{tab:kinds}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}\toprule
+GUI geometry & Meaning and appearance & Example practice type \\\midrule
+\ui{Fiducial de amplitud} & One sampled position; a point sits on the waveform's
+amplitude at that sample. & \ui{Peak}, value 1 \\
+\ui{Evento temporal puntual} & One sampled time; a vertical marker spans the
+channel's plot area. & \ui{Cue}, value 2 \\
+\ui{Intervalo} & A start and an exclusive end on one channel; a time band. &
+\ui{Segment}, value 3 \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Add a type}
+\begin{enumerate}
+\item Open a study, then press \ui{Nuevo tipo…} or choose
+\ui{Anotaciones > Crear un tipo de anotación…}.
+\item In \ui{Tipos y archivo}, choose the \ui{Geometría:} you need.
+\item Enter a descriptive \ui{Etiqueta:} and a finite \ui{Valor numérico:}.
+For this exercise, use the labels and values in Table~\ref{tab:kinds}.
+\item Press \ui{Crear tipo}. Repeat to create the other two types.
+\end{enumerate}
+Figure~\ref{fig:newtype} shows the form before the first type is created.
+The numeric value belongs to the \emph{type}; it is not the signal's amplitude,
+a time or a separate value entered for each placed mark.
+\shot{03-new-type.png}{Creating the Peak amplitude-fiducial type. Geometry,
+label and numeric value are supplied before Crear tipo.}{fig:newtype}
+\result{The type appears in the list and is immediately written to the active
+YAML. Its generated \ui{ID de tipo:} is stable; you do not need to enter or
+memorise it. Labels must be nonempty and unique within the document.}
+\cancel{Press \ui{Cancelar alta} before creating a type to abandon it. If
+validation fails, correct the label or numeric value and retry; the last saved
+catalogue remains intact. For decimal numbers use a dot, for example \ui{1.5}.}
+
+\subsection{Edit an existing type}
+\begin{enumerate}
+\item Click the type in the list, then open \ui{Tipos y archivo} or
+\ui{Anotaciones > Editar tipos y plantillas…}.
+\item Change \ui{Etiqueta:}, \ui{Valor numérico:}, or both. For example, change
+the numeric value of \ui{Peak} from 1 to 10.
+\item Press \ui{Guardar cambios} and check the result in the status bar.
+\end{enumerate}
+\result{The update saves immediately and applies to the definition used by all
+of its existing marks. The type ID and geometry stay unchanged. To use a
+different geometry, create a separate type and place annotations of that type.}
+\cancel{To discard unsubmitted property edits, select another type and select
+the original again. A duplicate label is rejected without replacing the saved
+definition. After saving, restore the old label/value through another explicit
+edit if needed.}
+
+\section{Place, move and delete point annotations}
+\label{sec:points}
+\subsection{Amplitude fiducial}
+\begin{enumerate}
+\item Click \ui{Peak} in the type list. This resumes annotation mode.
+\item Zoom in until individual features are easy to distinguish. Find the
+channel on which you intend to annotate.
+\item Click inside that channel's plot at the desired time. Anotasig selects a
+sample and places the fiducial on the signal value there.
+\item Click the mark itself to select it. Its selected appearance distinguishes
+it from the waveform, as in Figure~\ref{fig:fiducial}.
+\end{enumerate}
+\shot{05-amplitude-fiducial.png}{A selected amplitude fiducial on the artificial
+waveform. Its vertical position follows the sampled amplitude.}{fig:fiducial}
+\result{The mark is saved immediately on that channel. A fiducial identifies
+a sample; you are not assigning an arbitrary vertical amplitude by clicking.}
+\cancel{Point creation has no unconfirmed interval-style draft. If you placed
+one at the wrong time, move or delete that saved mark using the steps below.}
+
+\subsection{Point event}
+\begin{enumerate}
+\item Click \ui{Cue} in the type list.
+\item Click at the intended time inside the desired channel's plot.
+\item Click the event's vertical marker to select it.
+\end{enumerate}
+Figure~\ref{fig:point} shows its full-height marker and selection tools.
+\shot{06-point-event.png}{A selected point event spans the channel's plot
+height. The apply-to-all control is available for this event.}{fig:point}
+\result{A point event is saved at one sample index and displayed as a full-height
+bar. Its vertical extent is a visual time marker, not an amplitude range.}
+\cancel{Move or delete an unwanted saved event. Copying a selected event to
+other channels is explained in Section~\ref{sec:copies}.}
+
+\subsection{Move either kind of point}
+\begin{enumerate}
+\item Click the appropriate type to enter annotation mode.
+\item Click the existing mark itself. If several marks overlap, repeat the
+click to cycle through the candidates and inspect the selected one.
+\item Drag the selected point or event horizontally to the new time on its
+channel. Release the mouse inside the plot at a valid sample.
+\end{enumerate}
+\result{A valid move saves on release, preserving that annotation's identity.
+For a fiducial, the displayed amplitude follows its new sample. Each copied
+annotation can be moved independently.}
+\cancel{If a mark ended up at the wrong sample, drag it back. Releasing outside
+a valid sample does not commit a valid move. Use \ui{Navegar} for panning, then
+click the type again before trying to select or edit a point.}
+
+\subsection{Delete a point}
+Select the confirmed mark, keep keyboard focus on the signal area and press
+\key{Delete} (labelled \key{Supr} on Spanish keyboards). A successful deletion
+is saved immediately and clears the deletion target. Click another mark before
+deleting again; repeated presses alone do not walk through the remaining marks.
+There is no general Undo command in this workflow. Recreate a deleted mark if
+needed, or use a deliberate backup recovery as described in
+Section~\ref{sec:persistence}.
+
+\section{Create intervals in three ways}
+\label{sec:intervals}
+An interval has a start sample and an \emph{exclusive} end boundary. It includes
+the start and stops just before the end. At 256 Hz, the interval from 5 to 7
+seconds is $[1280,1792)$: 512 samples. Adjacent intervals can meet at a boundary
+without sharing a sample. The final boundary can equal the recording length
+(30 seconds for \file{test_B.csv}).
+
+\subsection{Method 1: enter times}
+\begin{enumerate}
+\item Click \ui{Segment} and open \ui{Anotar}.
+\item Press \ui{Nuevo intervalo}. Choose the destination in \ui{Canal:}.
+\item Enter \ui{5} in \ui{Inicio (s):} and \ui{7} in
+\ui{Fin exclusivo (s):}. Use seconds, not sample counts.
+\item Check the sample-range preview and the visible draft
+(Figure~\ref{fig:intervalfields}).
+\item Press \ui{Confirmar}, or use \ui{Anotaciones > Confirmar intervalo}.
+\end{enumerate}
+\shot{09-interval-fields.png}{A new interval draft entered as 5--7 seconds on
+channel 1. The sample preview is [1280,1792); Confirmar commits the draft.}{fig:intervalfields}
+\result{Only confirmation creates the saved interval. Times are rounded to the
+nearest sample boundary; inspect the preview if precision matters. The start
+must be less than the end, and both must fit within the recording.}
+\cancel{Press \key{Esc} in a time field or the signal area to discard a new
+unconfirmed interval. Invalid or reversed bounds keep confirmation disabled;
+correct the fields instead of expecting automatic clipping.}
+
+\subsection{Method 2: click the start and end}
+\begin{enumerate}
+\item With \ui{Segment} selected, press \ui{Nuevo intervalo}. The editor
+starts in \ui{Marcar inicio} mode.
+\item Click the desired start in a channel, for example near 10 seconds.
+The editor fills the start and advances to \ui{Marcar fin}.
+\item Click the end on the same channel, for example near 12 seconds.
+\item Inspect both fields and the channel, adjust them if needed, then press
+\ui{Confirmar}.
+\end{enumerate}
+Figure~\ref{fig:intervalclicks} shows a draft after its two bounds were chosen.
+For precise times, correct the text fields after clicking; a click is resolved
+to the nearest available boundary.
+\shot{11-interval-clicks.png}{An interval draft after separate start and end
+clicks. The fields show the actual quantised times.}{fig:intervalclicks}
+\result{Clicks update a draft. The YAML changes only when the valid interval
+is confirmed. Verify the destination channel before confirming.}
+\cancel{Press \key{Esc} to abandon the new draft. Use \ui{Marcar inicio} or
+\ui{Marcar fin} to replace a specific boundary rather than creating another
+saved interval.}
+
+\subsection{Method 3: drag across a span}
+\begin{enumerate}
+\item Select \ui{Segment}, press \ui{Nuevo intervalo}, and keep
+\ui{Marcar inicio} active.
+\item Press the left mouse button at the intended start, drag along one
+channel and release at the intended end. For example, select 15--17 seconds on
+channel 2.
+\item Check the draft and its fields (Figure~\ref{fig:intervaldrag}).
+\item Press \ui{Confirmar} to save.
+\end{enumerate}
+\shot{12-interval-drag.png}{A draft made by dragging across channel 2. Releasing
+the mouse fills the bounds; confirmation is still required.}{fig:intervaldrag}
+\result{A drag fills both boundaries without saving the interval. The GUI
+orders the two bounds when the drag is made in the opposite direction.}
+\cancel{Press \key{Esc} to discard an unwanted new draft. If dragging pans
+time instead, click \ui{Segment}, start a new interval and activate
+\ui{Marcar inicio}; \ui{Navegar} uses dragging for panning.}
+
+\section{Edit or delete an interval}
+\label{sec:intervaledit}
+\subsection{Select an existing saved interval}
+Click the interval type, press \ui{Seleccionar intervalo}, then click inside
+the saved band. The editor loads its channel and bounds. Repeated clicks cycle
+through overlapping intervals. Check that the intended destination is selected
+before changing anything. The channel selector is disabled for an existing
+interval: boundary editing changes that interval on its current channel.
+
+\subsection{Change its boundaries}
+\begin{enumerate}
+\item Select the saved interval.
+\item Change \ui{Inicio (s):} or \ui{Fin exclusivo (s):}; for example,
+change the first interval's end from 7 to 8 seconds.
+\item Alternatively, use \ui{Marcar inicio}/\ui{Marcar fin} and click a new
+boundary, or drag the corresponding edge of the selected band.
+\item Inspect the revised bounds and press \ui{Confirmar}.
+\end{enumerate}
+\result{The changed limits save only when confirmed. The annotation keeps its
+identity, type and channel. An unconfirmed boundary drag changes the preview,
+not the saved interval.}
+\cancel{Press \key{Esc} to restore the last saved bounds. This discards the
+pending edit; it does not undo a change already confirmed. \ui{Navegar}
+preserves the draft. To continue, click the interval type again.}
+
+\subsection{Select a span beyond the current view}
+While creating a span or dragging a selected endpoint, holding the drag beyond
+a plot's left/right edge triggers temporal autoscrolling. Use a zoomed view,
+move slowly, release at the intended boundary and inspect the filled times
+before confirming. Autoscroll stops at recording limits. This optional gesture
+is not needed for the basic exercise; fields are a precise alternative for a
+long span. Autoscrolling and cancellation of the resulting draft were checked in the
+native tutorial session.
+
+\subsection{Delete a saved interval}
+\begin{enumerate}
+\item Confirm or cancel any pending boundary changes.
+\item Activate \ui{Seleccionar intervalo}, then click the saved band.
+\item Keep focus in the signal area and press \key{Delete}/\key{Supr}.
+\end{enumerate}
+\result{The selected saved interval is deleted and the YAML is updated
+immediately. Another deletion needs a new explicit selection.}
+\cancel{If deletion is blocked, finish or cancel the draft and reselect the
+saved interval. Delete in a time field edits text; focus the signal area to
+request annotation deletion. To recover a deleted interval, create it again
+with its former bounds or recover a backup deliberately.}
+
+\section{Duplicate annotations and reuse interval times}
+\label{sec:copies}
+\subsection{Apply an event or interval to every channel}
+This operation duplicates a selected annotation onto the other channels of the
+same study. It is available for point events and intervals. Amplitude fiducials
+cannot be applied globally: their amplitude meaning belongs to the particular
+channel sample.
+\begin{enumerate}
+\item Select a saved \ui{Cue} event or \ui{Segment} interval. For an interval,
+first confirm or cancel any pending changes.
+\item Press \ui{Aplicar a todos los canales}, or choose
+\ui{Anotaciones > Aplicar a todos los canales…}.
+\item Read the confirmation (Figure~\ref{fig:copydialog}). On a six-channel
+study it creates five additional annotations.
+\item Choose \ui{Aceptar} to proceed or \ui{Cancelar} to leave the YAML unchanged.
+\item Scroll to another channel and verify that the time or bounds match.
+\end{enumerate}
+\shot[.70]{07-copy-confirmation.png}{Actual confirmation before duplicating a
+point event. Acceptance saves five independent copies in the six-channel study.}{fig:copydialog}
+Figure~\ref{fig:intervalcopies} shows the resulting interval copies.
+\shot{15-interval-copies.png}{An interval applied across channels. The existing
+source remains, and additional saved instances appear on the other channels.}{fig:intervalcopies}
+\result{The new instances have independent identities. Moving or deleting one
+does not change its siblings. All study channels are included, even hidden ones.
+The source is retained. Repeating the operation creates more copies, so first
+check whether copies are already present.}
+\cancel{Use \ui{Cancelar} in the confirmation before committing. There is no
+linked group to undo later: remove unwanted saved copies individually. The
+current GUI does not provide a general same-channel Duplicate button. To make
+another mark on the same channel, create it explicitly.}
+
+\subsection{Copy times from a different interval}
+Use this when the \emph{destination interval already exists} and should acquire
+another saved interval's start and end.
+\begin{enumerate}
+\item Select the saved destination interval. Its type and channel will stay
+its own. Finish or cancel pending edits.
+\item Press \ui{Copiar límites…}, or use
+\ui{Anotaciones > Copiar límites de otro intervalo…}.
+\item The application asks you to choose a source with the mouse
+(Figure~\ref{fig:copylimits}). Click inside the saved source interval, which
+can be on another channel.
+\item Read the proposed range and source/destination channels in the
+\ui{Copiar tiempos} dialog, then choose \ui{Aceptar}.
+\end{enumerate}
+\shot{13-copy-limits.png}{Copy-limits mode: a destination has been selected,
+and the application is waiting for a source interval click.}{fig:copylimits}
+\result{Only the destination's boundaries change and save. The source remains
+unchanged. No extra interval is created; this differs from applying to all
+channels. At least one other saved interval is needed as the source.}
+\cancel{Press \key{Esc} while choosing a source, or \ui{Cancelar} in the
+confirmation, to leave the saved destination unchanged. If intervals overlap,
+verify the proposed source bounds in the confirmation before accepting.}
+
+\section{Export and import type templates}
+\label{sec:templates}
+A template reuses your vocabulary of types. It contains type IDs, geometries,
+labels and numeric values, but no signal, placed marks, visible-channel subset
+or study identity. An annotation YAML and a template YAML have different roles.
+
+\subsection{Export your catalogue}
+\begin{enumerate}
+\item Open the study whose types you want to reuse. Check its active YAML in
+\ui{Tipos y archivo}.
+\item Choose \ui{Estudio > Exportar tipos como plantilla…}, or press
+\ui{Exportar plantilla…} in \ui{Tipos y archivo}.
+\item Choose a separate filename such as \file{types-template.yaml}, then
+accept the save dialog. Keep this distinct from your annotation YAML.
+\item Check the \ui{Plantilla exportada:} result in the status bar or panel
+(Figure~\ref{fig:export}).
+\end{enumerate}
+\shot{18-template-export.png}{A successful template export. The active study
+and annotation document remain selected.}{fig:export}
+\result{The selected template file is written with the active catalogue. The
+study's existing annotations remain in its annotation YAML. The portable
+package includes \file{examples/types-template.yaml}, exported after the
+example edit of Peak to value 10.}
+\cancel{Cancel the save dialog to abandon export. If writing fails, choose a
+writable folder and retry. Choose a new filename to keep an older template.}
+
+\subsection{Import into a study that has no annotation YAML}
+Import \emph{creates a new document}. It cannot add types to, merge with or
+replace an existing annotation YAML.
+\begin{enumerate}
+\item Prepare a separate practice signal copy, such as
+\file{test_B_repeat.csv}, in a folder without its default
+\file{test_B_repeat.yaml}. If using this CSV, copy its HEA too, or be ready to
+enter the known 256 Hz rate. Do not delete real work to make import available.
+\item Choose \ui{Estudio > Importar tipos desde plantilla…}, or press
+\ui{Importar plantilla…}.
+\item In \ui{Seleccionar estudio sin YAML para importar plantilla}, choose
+the target signal file first.
+\item In \ui{Seleccionar plantilla YAML de tipos}, choose
+\file{types-template.yaml} second.
+\item Supply valid CSV sampling metadata if requested. Check the active YAML
+path and imported type list (Figure~\ref{fig:import}).
+\end{enumerate}
+\shot{19-template-import.png}{Import into a fresh default annotation document:
+three types are available and no annotation positions have been copied.}{fig:import}
+\result{A new annotation YAML is created beside the chosen signal. It contains
+the template's definitions and no placed annotations. Later type edits in one
+YAML do not update other documents or the exported template automatically.}
+\cancel{Cancel either file dialog to abandon import. If the target YAML already
+exists or the template is invalid, import is rejected and the previously active
+document stays in use. Select a genuinely fresh practice target instead of
+renaming or deleting your working annotation file.}
+
+\section{Save, reopen and work with another YAML}
+\label{sec:persistence}
+\subsection{What is saved, and when?}
+Table~\ref{tab:saving} separates a visible preview from a committed operation.
+\begin{table}[htbp]\centering\small
+\caption{Persistence and cancellation at a glance.}\label{tab:saving}
+\begin{tabularx}{\linewidth}{@{}YYY@{}}\toprule
+Operation & Save point & Cancel or recover \\\midrule
+Create/edit a type & \ui{Crear tipo}/\ui{Guardar cambios}. & Cancel an unfinished
+creation; reselect a type to discard property edits. \\
+Create/move a point & Click to create; valid drag release to move. & Saved
+immediately; correct by moving or deleting. \\
+Create/edit an interval & \ui{Confirmar}. & \key{Esc} discards the new draft or
+restores saved bounds. \\
+Apply to all/copy times & \ui{Aceptar} in the confirmation. & \ui{Cancelar}
+before acceptance. \\
+Delete a selected mark & \key{Delete}/\key{Supr} in the signal area. & Recreate
+it or recover a backup; no general Undo. \\
+Choose visible channels & Accept the selector. & Cancel before accepting. \\
+Zoom, pan, scroll, \ui{Navegar} & No annotation save. & \ui{Todo} restores the
+full time view; drafts remain pending. \\\bottomrule
+\end{tabularx}
+\end{table}
+
+After a successful confirmed change, read the status bar. Use
+\ui{Vista > Registro de cambios y avisos} to inspect the annotation log
+(Figure~\ref{fig:log}). If a write fails, the operation is not published as the
+new confirmed state: read the message, restore write access or choose the
+correct working location, and retry. Do not assume an on-screen draft is saved.
+The log is a session aid; the YAML is the persistent annotation document.
+\shot{21-reopen-and-log.png}{The original default YAML reopened with its types,
+annotations and visible-channel subset. Registro shows a subsequent confirmed
+interval used to verify saving.}{fig:log}
+
+\subsection{Check that your work survives reopening}
+\begin{enumerate}
+\item Finish a valid annotation and note its type, channel and approximate time.
+Check the active YAML path.
+\item Close the application and reopen it. Use \ui{Estudio > Abrir señales…}
+to open the same unchanged signal file.
+\item Confirm that the type list, marks and visible channels are restored from
+the default YAML beside the signal.
+\end{enumerate}
+An alternative YAML is not automatically remembered as the default on the next
+opening. Select it again if that was where you were working.
+
+\subsection{Use an alternative annotation document}
+\begin{enumerate}
+\item Open the signal first. Have a valid annotation YAML for that same signal
+ready. A backup copy of its default YAML is suitable for a practice example.
+\item Choose \ui{Estudio > Cargar otro archivo de anotaciones…} and select
+that document, for example \file{review.yaml}.
+\item Check the \ui{YAML activo:} path in \ui{Tipos y archivo} before editing
+(Figure~\ref{fig:alternate}).
+\end{enumerate}
+\shot{20-alternate-yaml.png}{Alternative review.yaml is active. The extra
+Review note type was saved there; the default test\_B.yaml was preserved.}{fig:alternate}
+\result{The selected document replaces the active catalogue, marks and
+visible-channel selection. It is not merged with the previous document.
+Subsequent confirmed edits save in the alternative file.}
+\cancel{Cancel the file dialog to keep the active document. Invalid or
+nonmatching YAML is rejected and the previous document remains active. To return
+to the default, select it explicitly or reopen the signal.}
+
+\subsection{Keep a recoverable working set}
+Keep the signal, its CSV HEA when applicable, and the annotation YAML together
+in backups. Include any alternative YAMLs you use and export a separate type
+template if you want to reuse the catalogue. Back up after a confirmed save;
+avoid editing YAML by hand while Anotasig is using it.
+
+Anotasig identifies a study by the SHA-256 hash of the signal file's bytes.
+Changing, resaving, reordering or converting the signal can change that identity.
+The HEA and YAML are not included in the signal hash. A byte-for-byte practice
+copy therefore retains the signal identity but has its own default YAML path.
+A format conversion is a distinct study. An unrelated YAML is not a way to
+transfer marks between different recordings.
+
+To recover a backup, preserve your current files, restore the matching working
+set in a separate folder and open that signal, or select a matching backup YAML
+through the alternative-document action. Confirm the active path and marks
+before continuing. A type template cannot restore lost annotation positions.
+
+\section{Optional PPG example with test\_A}
+\label{sec:ppg}
+PPG means photoplethysmography. Here it names the example channel in the
+owner-authorized local \file{test_A.acq} fixture. This is a demonstration of
+placing annotations on a waveform, not a rule for interpreting pulse shape or
+assigning clinical meaning.
+
+Use this optional section only if you have authorized access to that file.
+The main artificial \file{test_B.csv} exercises are sufficient for learning
+the application. The original ACQ, personal metadata and existing annotation
+sidecars are not part of the tutorial package.
+
+\begin{enumerate}
+\item Make a separate copy of \file{test_A.acq} in a writable practice folder.
+Use a fresh copy without its existing YAML if importing the practice types.
+\item Choose \ui{Estudio > Importar tipos desde plantilla…}, then select the
+ACQ copy and your \file{types-template.yaml}. The ACQ supplies its own sampling
+metadata; do not enter test\_B's frequency for it.
+\item Choose \ui{Vista > Seleccionar canales…} and keep the channel whose
+name is \ui{PPG\_1} (canonical index 2). Accept to focus the view on
+that channel. The file also has a separate \ui{PPG\_2} channel.
+\item Click \ui{Peak}, zoom in and place an amplitude fiducial on a visible
+waveform feature. Select and drag it to practise correcting the location.
+\item Select \ui{Cue} and place a point event at another time.
+\item Select \ui{Segment}, press \ui{Nuevo intervalo}, drag across a short
+span on the PPG channel, inspect the fields and press \ui{Confirmar}.
+\end{enumerate}
+Figures~\ref{fig:ppgpoint} and~\ref{fig:ppginterval} illustrate the two views.
+The visible amplitude scale is the application's display; the practice type
+value is a separate catalogue property.
+\shot{22-ppg-fiducial.png}{A selected amplitude fiducial on the PPG channel of
+the locally authorized test\_A ACQ example. Only the selected channel is shown.}{fig:ppgpoint}
+\shot{23-ppg-interval.png}{A confirmed interval on the PPG example. Interval
+tools and saving rules are the same as in the artificial CSV exercise.}{fig:ppginterval}
+\result{The marks and visible-channel selection save in the ACQ copy's active
+YAML. Its channel identity is preserved even when other channels are hidden.}
+\cancel{Use \key{Esc} for an unconfirmed interval; move or delete a saved point
+as before. Reopen your \file{test_B.csv} copy to return to the main exercise.
+Do not distribute source recordings merely because a template or screenshot
+can be exported.}
+
+\section{Troubleshooting and a final practice check}
+\label{sec:troubleshooting}
+Table~\ref{tab:troubleshooting} gives recovery steps for common situations.
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.28\linewidth}>{\raggedright\arraybackslash}p{.66\linewidth}@{}}
+\caption{Common symptoms and practical recovery.}\label{tab:troubleshooting}\\
+\toprule Symptom & What to check and do \\\midrule
+\endfirsthead
+\toprule Symptom & What to check and do \\\midrule
+\endhead
+\bottomrule\endfoot
+Clicking or dragging moves time instead of placing a mark &
+\ui{Navegar} is active. Click the intended type to resume annotation. For a new
+interval, press \ui{Nuevo intervalo} and activate \ui{Marcar inicio}. \\
+A point is on the wrong channel or at the wrong time &
+Check the channel heading. Move it within that channel, or delete it and create
+it on the correct channel. A fiducial follows the sampled amplitude. \\
+\ui{Confirmar} is unavailable &
+Choose an interval type and supply two valid boundaries. The start must precede
+the exclusive end, both within the recording. Read the preview message. \\
+\ui{Aplicar a todos los canales} is unavailable &
+Select a saved point event or interval. Confirm/cancel interval edits first.
+Amplitude fiducials are excluded; a one-channel study has no other channels. \\
+Deleting does nothing or edits a number &
+Select a confirmed mark in annotation mode, focus the signal area and press
+\key{Delete}/\key{Supr}. For intervals, leave boundary/copy mode. A previous
+successful deletion consumed its selection. \\
+A channel seems to have disappeared &
+Open \ui{Vista > Seleccionar canales…}; check it again. Hiding a channel does
+not remove its signal or marks. Scroll vertically if it is merely below view. \\
+The new type is rejected &
+Use a nonempty, unique label and a finite numeric value. Choose geometry during
+creation. A saved type's ID and geometry are read-only. \\
+A template will not import &
+Select the target signal first and the template second. The target's default
+YAML must not exist. Do not use an annotation YAML as a type template. \\
+A YAML cannot be activated &
+Check the error in the status bar. Use a valid document belonging to the
+unchanged signal. The previous document remains active after rejection. \\
+Work appears missing after reopening &
+Check the signal path and whether you previously used an alternative YAML.
+Reopening uses the default; choose the alternative again. An interval draft
+that was never confirmed cannot be restored as a saved annotation. \\
+CSV frequency or HEA error &
+Use the recording's actual positive rate. If an existing HEA is malformed,
+restore correct metadata from the recording source; do not guess a new rate.
+Only test\_B in this guide uses 256 Hz. \\
+Sampling-rate warning in an annotation YAML &
+The opened study is the sampling-rate authority. A mismatching stored rate is
+corrected without moving sample indices; the previous value is retained in a
+comment. Read the warning and verify the source metadata before continuing. \\
+A save or export fails &
+Check the reported path and write access. Keep the last confirmed files safe,
+choose the appropriate writable location and retry the operation. \\
+\end{longtable}
+
+If you ask for help, record the operation, application version, neutral filename,
+active YAML path and exact error message. Avoid sending private recordings or
+identifying information. The table includes additional recovery behaviour
+confirmed against the current implementation; not every error was deliberately
+triggered during the screenshot session.
+
+\subsection{An exercise you can check yourself}
+Start in a fresh practice folder with only a copy of \file{test_B.csv}. Work
+through this checklist:
+\begin{enumerate}
+\item Open it, supply 256 Hz, and verify that HEA and YAML are created.
+\item Create \ui{Peak}, \ui{Cue} and \ui{Segment} with the geometries in
+Table~\ref{tab:kinds}. Rename a type or change its numeric value, then save.
+\item Place a fiducial, move it, and verify that the mark follows a sample.
+Place and select a point event.
+\item Create three intervals: one by fields, one by two clicks and one by
+one drag. Confirm each. Change a saved endpoint and confirm again.
+\item Create an extra interval draft and press \key{Esc}; verify that no
+additional saved band appears.
+\item Apply an event or interval to all channels. Select a copy on another
+channel and move or edit it; the source should stay put.
+\item Select a saved destination interval, copy another interval's times into
+it, and accept the confirmation. The source must remain unchanged.
+\item Delete one explicit saved mark. Verify that another delete needs a new
+selection.
+\item Show only two channels, then reopen the study. Confirm the saved type
+properties, remaining marks and visible-channel subset return.
+\item Export a type template. Import it into another signal copy that has no
+YAML. Confirm that the catalogue returns but the placed marks do not.
+\end{enumerate}
+The result is a saved, reopenable working document and a separate reusable type
+template. Use this checklist for human review; the screenshots show representative
+states rather than a single fixed final count of annotations.
+
+\subsection{Quick reference}
+Table~\ref{tab:reference} collects the most frequently used controls.
+\begin{table}[htbp]\centering\small
+\caption{Mouse and keyboard reference.}\label{tab:reference}
+\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule
+Control & Effect \\\midrule
+Click type & Choose its kind and resume annotation mode. \\
+Click signal & Place a point, set an active interval boundary or select a band,
+depending on the current mode. \\
+Repeated clicks on overlapping marks & Cycle the selected candidate. \\
+Drag point & Move the selected point; valid release commits. \\
+Drag new interval / selected edge & Fill or adjust draft boundaries; confirm
+to save. \\
+\ui{Navegar}, then drag & Pan horizontally; preserve selection and draft. \\
+Wheel / \key{Ctrl}+wheel & Scroll channels / zoom time. \\
+\ui{+}, \ui{−}, \ui{Todo} & Zoom in, zoom out, show all time. \\
+Arrow buttons and \ui{Avance:} & Step by a chosen fraction of the time view. \\
+\key{Esc} & Cancel pending interval or source-selection work. \\
+\key{Delete}/\key{Supr} on signal & Delete an explicitly selected confirmed mark. \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Small glossary}
+\textbf{Sample:} one recorded value in a channel.
+\textbf{Sample index:} its position, counted from zero.
+\textbf{Sampling rate (Hz):} samples per second.
+\textbf{Amplitude:} the recorded vertical value at a sample.
+\textbf{Geometry:} the type's fiducial, point-event or interval form.
+\textbf{Draft:} a proposed interval or boundary edit awaiting confirmation.
+\textbf{Exclusive end:} the boundary just after the last included sample.
+\textbf{Active YAML:} the annotation document receiving confirmed operations.
+\textbf{Template:} a file containing reusable type definitions only.
+\textbf{SHA-256:} the file-content identity used to associate annotations with a
+signal.
+
+\end{document}
